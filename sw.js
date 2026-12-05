@@ -1,6 +1,6 @@
 /* Offline cache: every game file is stored on first visit. The version changes with each build. */
 'use strict';
-const PREFIX = 'ibrahim-race-', CACHE = PREFIX + '787a90d7d8';
+const PREFIX = 'ibrahim-race-', CACHE = PREFIX + 'b8396a121a';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', e => {

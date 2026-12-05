@@ -25,8 +25,8 @@ h2{font-family:var(--display),var(--body);font-style:italic;font-weight:800;font
 #menu{background:linear-gradient(270deg,rgba(6,10,20,.94) 0,rgba(6,10,20,.8) 32%,rgba(6,10,20,0) 56%)}
 .brand{position:absolute;top:14px;left:max(20px,env(safe-area-inset-left,0px));direction:ltr;text-shadow:0 2px 12px #000}
 .logo{font-family:var(--display);font-style:italic;font-weight:900;line-height:1.5;font-size:min(clamp(1.3rem,7vmin,3.2rem),3.6vw)}
-.logo em{color:var(--red);border-bottom:4px solid var(--silver)}
-.by{margin-top:8px;color:var(--white);font:700 italic .9rem var(--display);letter-spacing:.1em;border-left:4px solid var(--blue);padding-left:8px}
+.logo em{color:var(--red);border-bottom:4px solid var(--silver);padding-bottom:.2em}
+.by{margin-top:14px;color:var(--white);font:700 italic .9rem var(--display);letter-spacing:.1em;border-left:4px solid var(--blue);padding-left:8px}
 .menu-nav{position:absolute;top:50%;transform:translateY(-50%);right:max(18px,env(safe-area-inset-right,0px));width:min(400px,48%);display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .menu-nav .btn{justify-content:center;min-height:clamp(44px,12vmin,64px);font-size:clamp(.9rem,3.6vmin,1.1rem);padding:4px 8px;font-style:normal}
 .menu-nav .wide{grid-column:1/-1}
@@ -88,6 +88,9 @@ h2{font-family:var(--display),var(--body);font-style:italic;font-weight:800;font
 #r-list dt{color:var(--silver)}
 #r-list dd{font:700 1rem var(--display);font-variant-numeric:tabular-nums;direction:ltr}
 
+.level b i{font-style:normal;color:#ffd35a;letter-spacing:2px}
+#r-stars{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;color:var(--silver);font-size:.85rem}
+#r-stars .ok{color:#ffd35a}
 #hud{pointer-events:none;font-family:var(--display),var(--body)}
 #hud button{pointer-events:auto}
 #cockpit-frame{position:absolute;inset:0;width:100%;height:100%}
@@ -101,9 +104,10 @@ h2{font-family:var(--display),var(--body);font-style:italic;font-weight:800;font
 .icon{width:42px;height:42px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center}
 .icon svg{width:22px;height:22px;fill:none;stroke:var(--white);stroke-width:2}
 #h-gauge{position:absolute;top:6px;right:max(10px,env(safe-area-inset-right,0px));width:clamp(112px,33vmin,210px);height:clamp(112px,33vmin,210px)}
-#h-map{position:absolute;top:112px;left:max(10px,env(safe-area-inset-left,0px));width:clamp(72px,21vmin,150px);height:clamp(72px,21vmin,150px)}
+#h-map{position:absolute;top:130px;left:max(10px,env(safe-area-inset-left,0px));width:clamp(72px,21vmin,150px);height:clamp(72px,21vmin,150px)}
 .score{position:absolute;top:86px;left:max(10px,env(safe-area-inset-left,0px));font-size:.75rem;color:var(--silver);text-shadow:0 1px 3px #000}
 .score b{font:900 italic 1.1rem var(--display);color:var(--white)}
+.score #h-challenge{display:block;font-size:.8rem;color:#ffd35a}
 #h-big{position:absolute;top:27%;width:100%;text-align:center;font:900 italic clamp(3.4rem,18vmin,8rem) var(--display);text-shadow:5px 5px 0 var(--red);opacity:0}
 #h-big.pop{animation:pop .95s ease-out}
 @keyframes pop{0%{opacity:0;transform:scale(1.7)}15%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
@@ -175,6 +179,7 @@ h2{font-family:var(--display),var(--body);font-style:italic;font-weight:800;font
     <dl class="stats" dir="rtl">
       <div><dt data-i18n="points"></dt><dd id="m-points">0</dd></div>
       <div><dt data-i18n="bestScore"></dt><dd id="m-best">0</dd></div>
+      <div><dt data-i18n="stars"></dt><dd id="m-stars">0</dd></div>
     </dl>
   </section>
 
@@ -253,7 +258,7 @@ h2{font-family:var(--display),var(--body);font-style:italic;font-weight:800;font
     </div>
     <canvas id="h-gauge" width="360" height="360"></canvas>
     <canvas id="h-map" width="220" height="220"></canvas>
-    <div class="score" dir="rtl"><span data-i18n="score"></span> <b id="h-score">0</b></div>
+    <div class="score" dir="rtl"><span data-i18n="score"></span> <b id="h-score">0</b><span id="h-challenge"></span></div>
     <div id="h-big" dir="rtl"></div>
     <div id="h-toast" dir="rtl"></div>
     <div id="h-wrong" dir="rtl" data-i18n="wrong" hidden></div>
@@ -285,6 +290,7 @@ h2{font-family:var(--display),var(--body);font-style:italic;font-weight:800;font
 
   <section id="results" class="screen modal" hidden>
     <div class="card" dir="rtl"><h2 id="r-title"></h2><p id="r-sub"></p>
+      <ul id="r-stars"></ul>
       <dl id="r-list"></dl>
       <button class="btn primary" id="r-next" data-i18n="next"></button>
       <button class="btn" id="r-restart" data-i18n="restart"></button>
@@ -311,7 +317,7 @@ const STRINGS = { ar: {
   chooseRace:'اختر السباق', chooseTrack:'اختر الطريق', freeHint:'سباق حر من لفتين ضد ثلاثة منافسين. كل الطرق مفتوحة.',
   levelHint:'أنهِ السباق ضمن الثلاثة الأوائل لفتح المستوى التالي. في الإقصاء ابقَ ضمن آخر سيارتين، وفي تحدي الوقت اهزم الزمن المطلوب.',
   level:'المستوى', locked:'مقفل: أكمل المستوى السابق', reward:'المكافأة حتى', bestTime:'أفضل زمن', laps:'لفات', rivals:'منافسين',
-  elimEvery:'إقصاء كل', seconds:'ثانية', asphalt:'أسفلت', sand:'رمال', race:'سباق', time:'ضد الساعة', elim:'إقصاء',
+  elimEvery:'إقصاء كل', seconds:'ثانية', asphalt:'أسفلت', sand:'رمال', dirt:'ترابي', race:'سباق', time:'ضد الساعة', elim:'إقصاء',
   speed:'السرعة', accel:'التسارع', grip:'التحكم', nitro:'نيترو', selected:'السيارة المختارة', select:'اختيار هذه السيارة',
   owned:'تملك هذه السيارة', buy:'شراء مقابل', point:'نقطة', yourPoints:'رصيدك', pickColor:'اختر لون سيارتك',
   music:'الموسيقى', sfx:'المؤثرات وصوت المحرك', volume:'مستوى الصوت', quality:'جودة الرسوم', qAuto:'تلقائية', qLow:'منخفضة (أسرع)',
@@ -325,6 +331,8 @@ const STRINGS = { ar: {
   win:'فزت بالمركز الأول!', passed:'أنجزت التحدي!', failed:'حاول مرة أخرى', unlocked:'فتحت مستوى جديداً', newBest:'أفضل نتيجة جديدة',
   place:'المركز', raceTime:'زمن السباق', bestLap:'أسرع لفة', bestRec:'أفضل زمن مسجل', result:'النتيجة', earned:'النقاط المكتسبة',
   rotate:'أدر هاتفك إلى الوضع الأفقي', rotateHint:'إذا لم تتغير الشاشة، فعّل خيار التدوير التلقائي في هاتفك.', kmh:'كم/س',
+  stars:'النجوم', starPass:'إنهاء بنجاح', starFirst:'المركز الأول', starFast:'أسرع من المطلوب', chCones:'اصدم المخاريط', chDrift:'انزلق (ثوانٍ)',
+  chJumps:'اقفز من المنصات', jump:'قفزة رائعة', challengeDone:'اكتمل التحدي ★',
   errTitle:'تعذر تشغيل اللعبة', retry:'إعادة المحاولة',
   aboutText:'لعبة سباق سيارات ثلاثية الأبعاد تعمل بتقنية WebGL داخل المتصفح. السيارات والطرق والأصوات كلها مصممة خصيصاً لهذه اللعبة.',
   aboutKeys:'لوحة المفاتيح: الأسهم أو WASD للقيادة، Space للنيترو، X أو Shift للدرفت، C للكاميرا، P للإيقاف، R لإعادة السباق.',
@@ -403,9 +411,12 @@ const CARS = [
 const PAINTS = ['#d1101f','#e9ecef','#aab1ba','#111216','#8c0613','#f2b705','#0b63c9','#e8630a'];
 
 const THEMES = {
-  sunset: { zenith:'#2c4a86', horizon:'#f1a27c', ground:'#4b4148', sun:'#ffd3a1', sunDir:[-0.55,0.38,0.74], sunPow:1.15, amb:0.62, fog:'#c99a98', fogD:0.0021, night:0.25, land:'#55545a', scenery:'city' },
-  coast:  { zenith:'#2670c9', horizon:'#bfe3f5', ground:'#8c8066', sun:'#fff4df', sunDir:[0.45,0.75,0.35],  sunPow:1.25, amb:0.70, fog:'#bcd9ea', fogD:0.0016, night:0.0,  land:'#cdb583', scenery:'coast' },
-  desert: { zenith:'#4a5f9c', horizon:'#f6b76a', ground:'#80563a', sun:'#ffc27a', sunDir:[0.8,0.28,-0.35],  sunPow:1.30, amb:0.60, fog:'#dca678', fogD:0.0019, night:0.05, land:'#c08a55', scenery:'desert' },
+  sunset: { zenith:'#2c4a86', horizon:'#f1a27c', ground:'#4b4148', sun:'#ffd3a1', sunDir:[-0.55,0.38,0.74], sunPow:1.15, amb:0.62, fog:'#c99a98', fogD:0.0021, night:0.25, land:'#55545a', scenery:'city', range:0.9, rangeCol:'#6a4f68' },
+  coast:  { zenith:'#2670c9', horizon:'#bfe3f5', ground:'#8c8066', sun:'#fff4df', sunDir:[0.45,0.75,0.35],  sunPow:1.25, amb:0.70, fog:'#bcd9ea', fogD:0.0016, night:0.0,  land:'#cdb583', scenery:'coast', range:0.35, rangeCol:'#7fa6bf' },
+  desert: { zenith:'#4a5f9c', horizon:'#f6b76a', ground:'#80563a', sun:'#ffc27a', sunDir:[0.8,0.28,-0.35],  sunPow:1.30, amb:0.60, fog:'#dca678', fogD:0.0019, night:0.05, land:'#c08a55', scenery:'desert', range:1.5, rangeCol:'#9a5c48' },
+  country:{ zenith:'#2f78cf', horizon:'#cfe8f7', ground:'#5f6b45', sun:'#fff1d6', sunDir:[0.5,0.62,0.4],  sunPow:1.25, amb:0.70, fog:'#c3dcea', fogD:0.0015, night:0.0, land:'#4f7a30', scenery:'country', range:1.0, rangeCol:'#6f93a8' },
+  mountain:{ zenith:'#28579c', horizon:'#d5dfea', ground:'#565d58', sun:'#fff0dc', sunDir:[-0.6,0.5,0.45], sunPow:1.2, amb:0.66, fog:'#c2cfdc', fogD:0.0018, night:0.0, land:'#55663f', scenery:'mountain', range:2.4, rangeCol:'#5b708a' },
+  circuit:{ zenith:'#1f6fd0', horizon:'#c8e4f5', ground:'#5a6650', sun:'#fff6e6', sunDir:[0.35,0.7,-0.5], sunPow:1.28, amb:0.70, fog:'#bfd9ea', fogD:0.0014, night:0.0, land:'#3f7a34', scenery:'circuit', range:0.7, rangeCol:'#6d8f9f' },
   night:  { zenith:'#070b22', horizon:'#3d3a70', ground:'#262433', sun:'#a9bbff', sunDir:[-0.3,0.7,-0.5],   sunPow:0.70, amb:0.95, fog:'#171830', fogD:0.0026, night:1.0,  land:'#1c1d24', scenery:'city' }
 };
 
@@ -422,14 +433,24 @@ const LEVELS = [
   { id:5, name:'الإقصاء', en:'ELIMINATION', theme:'sunset', type:'elim', laps:9, rivals:5, skill:0.90, reward:2000, width:18, every:20,
     pts:[[0,0],[0,200],[80,290],[200,260],[250,130],[220,-20],[250,-130],[130,-200],[20,-130]] },
   { id:6, name:'نهائي البطولة', en:'GRAND FINAL', theme:'desert', type:'race', laps:3, rivals:5, skill:0.98, reward:3000, width:17,
-    pts:[[0,0],[0,260],[60,360],[200,380],[300,300],[260,200],[330,100],[470,120],[540,20],[480,-120],[320,-110],[230,-210],[80,-200]] }
+    pts:[[0,0],[0,260],[60,360],[200,380],[300,300],[260,200],[330,100],[470,120],[540,20],[480,-120],[320,-110],[230,-210],[80,-200]] },
+  { id:7, name:'الريف الأخضر', theme:'country', surface:'dirt', type:'race', laps:3, rivals:5, skill:0.99, reward:3600, width:17,
+    pts:[[0,0],[0,220],[50,330],[170,350],[240,270],[340,260],[440,180],[430,50],[330,10],[310,-110],[190,-180],[60,-150]] },
+  { id:8, name:'منعطفات الجبل', theme:'mountain', type:'race', laps:2, rivals:5, skill:1.02, reward:4800, width:16,
+    pts:[[0,0],[0,160],[-70,250],[-40,350],[60,370],[110,280],[200,250],[260,340],[370,350],[420,250],[340,170],[360,70],[460,10],[430,-100],[310,-110],[240,-30],[150,-70],[130,-170],[30,-160]] },
+  { id:9, name:'حلبة الأبطال', theme:'circuit', type:'race', laps:3, rivals:5, skill:1.05, reward:7000, width:19,
+    pts:[[0,0],[0,300],[40,380],[130,390],[170,320],[140,230],[200,170],[330,200],[430,150],[440,40],[360,-10],[230,20],[180,-50],[230,-140],[160,-220],[50,-190]] }
 ];
 /* road response: multipliers applied to the player and rivals */
-const SURFACES = { asphalt:{ grip:1, accel:1, top:1, drag:0 }, sand:{ grip:0.62, accel:0.9, top:0.93, drag:0.7 } };
+const SURFACES = { asphalt:{ grip:1, accel:1, top:1, drag:0 }, sand:{ grip:0.62, accel:0.9, top:0.93, drag:0.7 }, dirt:{ grip:0.78, accel:0.95, top:0.96, drag:0.35 } };
 /* free single races: same circuits, always open */
 const FREE = [
-  [2,'كورنيش الساحل','coast'], [1,'مدينة الغروب','sunset'], [3,'طريق الصحراء','desert'], [4,'ليل المدينة','night']
+  [2,'كورنيش الساحل','coast'], [1,'مدينة الغروب','sunset'], [3,'طريق الصحراء','desert'], [4,'ليل المدينة','night'], [7,'الريف الأخضر','country'], [8,'الطريق الجبلي','mountain'], [9,'الحلبة الاحترافية','circuit']
 ].map(([from, name], i) => Object.assign({}, LEVELS[from-1], { id:101+i, tier:1+i%3, name, type:'race', laps:2, rivals:3, skill:0.84, reward:500, free:true }));
+
+/* third star of every race, rotating between three skills */
+const CHALLENGES = [ { key:'cones', goal:10 }, { key:'drift', goal:5 }, { key:'jumps', goal:2 } ];
+const challengeOf = level => CHALLENGES[level.id % 3];
 </script>
 <script>
 /* BADR RACING — saved progress (safe when storage is blocked) */
@@ -437,7 +458,7 @@ const FREE = [
 const Store = (() => {
   const KEY = 'badr-racing-v1';
   const defaults = () => ({
-    points: 0, bestScore: 0, owned: ['falcon'], car: 'falcon', paints: {}, unlocked: 1, best: {},
+    points: 0, bestScore: 0, stars: {}, owned: ['falcon'], car: 'falcon', paints: {}, unlocked: 1, best: {},
     settings: { music: true, sfx: true, volume: 0.8, quality: 'auto', sens: 1, autoGas: false, camera: 0, control: 'arrows' }
   });
   let data = defaults();
@@ -449,6 +470,9 @@ const Store = (() => {
       if (!Array.isArray(data.owned)) data.owned = ['falcon'];
       if (!data.owned.includes(data.car)) data.car = 'falcon';
     }
+    /* levels added later open for players who already won the previous final */
+    if (data.unlocked === 6 && data.best[6] && data.best[6].place <= 3) data.unlocked = 7;
+    if (!data.stars || typeof data.stars !== 'object') data.stars = {};
   } catch (e) { /* private mode or corrupt data: keep defaults */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
   return {
@@ -525,7 +549,7 @@ class Geo {
 /* BADR RACING — small WebGL2 renderer: lit materials, sky, reflections, fog, shadows */
 'use strict';
 /* material ids used in vertex data */
-const MAT = { MATTE:0, PAINT:1, GLASS:2, GLOW:3, ROAD:4, BUILDING:5, METAL:6, LEAF:7, WATER:8, SIGN:9, LAMP:10, BODY:11 };
+const MAT = { MATTE:0, PAINT:1, GLASS:2, GLOW:3, ROAD:4, BUILDING:5, METAL:6, LEAF:7, WATER:8, SIGN:9, LAMP:10, BODY:11, GROUND:12 };
 
 const SKY_FN = `
 uniform vec3 uZenith, uHorizon, uGroundC, uSunC, uSunDir; uniform float uNight;
@@ -554,6 +578,7 @@ const FS = `#version 300 es
 precision highp float; precision highp int;
 in vec3 vW, vN, vC; in vec2 vUv; in vec4 vL; flat in int vMat;
 uniform vec3 uCam, uFog, uPaint; uniform float uFogD, uSunPow, uAmb, uTime, uShadowOn, uBrake, uRoadHalf, uSand;
+uniform vec3 uLooseCol;
 uniform highp sampler2DShadow uShadow; uniform sampler2D uSign;
 ${SKY_FN}
 out vec4 o;
@@ -585,7 +610,7 @@ void main(){
     float x = vUv.x, s = vUv.y;
     float g = noise(vW.xz*2.5)*0.5 + noise(vW.xz*0.22)*0.5;
     float rip = sin(x*5.0 + noise(vec2(x*0.7, s*0.12))*7.0);
-    base = vec3(0.70,0.59,0.43) * (0.80 + g*0.30 + rip*0.035);
+    base = uLooseCol * (0.80 + g*0.30 + rip*0.035);
     float rut = exp(-pow((abs(x)-uRoadHalf*0.42)*0.8,2.0)) + 0.6*exp(-pow((abs(x)-uRoadHalf*0.12)*1.6,2.0));
     base *= 1.0 - rut*(0.16 + 0.14*noise(vec2(x*5.0, s*0.25)));
   }
@@ -619,6 +644,11 @@ void main(){
   else if (vMat==9){ base = texture(uSign, vUv).rgb; emit = base*0.45; base *= 0.5; }
   else if (vMat==10){ emit = vC * (0.5 + uNight*1.1); base = vC*0.2; }
   else if (vMat==0){ base *= 0.9 + 0.2*noise(vW.xz*0.8 + vW.y); }
+  else if (vMat==12){
+    float a = noise(vW.xz*0.045), b = noise(vW.xz*0.55), c = noise(vW.xz*3.1);
+    base *= 0.68 + a*0.40 + b*0.20 + c*0.14;
+    base = mix(base, base*vec3(1.35,1.12,0.70), smoothstep(0.55,0.85,noise(vW.xz*0.018+7.0)));
+  }
 
   float ndl = max(dot(N,uSunDir),0.0);
   if (vMat==7) ndl = abs(dot(N,uSunDir))*0.7+0.3;
@@ -650,7 +680,7 @@ void main(){
 const SKY_VS = `#version 300 es
 out vec2 vP; void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2)*2.0-1.0; vP = p; gl_Position = vec4(p,1.0,1.0); }`;
 const SKY_FS = `#version 300 es
-precision highp float; in vec2 vP; uniform mat4 uInv; uniform vec3 uCam; ${SKY_FN} out vec4 o;
+precision highp float; in vec2 vP; uniform mat4 uInv; uniform vec3 uCam, uRangeCol, uFogC; uniform float uRange; ${SKY_FN} out vec4 o;
 float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
@@ -664,6 +694,17 @@ void main(){
     c = mix(c, mix(uHorizon, vec3(1.0), 0.55), smoothstep(0.50,0.80,cl)*smoothstep(0.02,0.12,d.y)*0.85*(1.0-uNight));
     vec2 g = vec2(a*180.0, d.y*180.0);
     c += uNight*step(0.994,hash(floor(g)))*smoothstep(0.05,0.3,d.y)*0.8;
+  }
+  /* two layers of distant ridges on a seamless circle */
+  if (uRange > 0.0 && d.y < 0.35) {
+    vec2 ring = normalize(d.xz + 1e-5);
+    for (int i = 0; i < 2; i++) {
+      float k = float(i), n = vn(ring*(3.0+k*2.0)+k*11.0)*0.65 + vn(ring*(9.0+k*5.0))*0.25 + vn(ring*31.0)*0.10;
+      float h = (0.012 + n*n*0.13) * uRange * (1.0 - k*0.45);
+      vec3 rc = mix(uRangeCol*(1.0 - k*0.25), uFogC, 0.45 - k*0.15);
+      if (uRange > 2.0 && i == 0) rc = mix(rc, vec3(0.93,0.95,0.98), smoothstep(h*0.62, h*0.8, d.y + vn(ring*60.0)*0.012));
+      c = mix(c, rc, smoothstep(h+0.0025, h-0.0025, d.y));
+    }
   }
   o = vec4(c,1.0);
 }`;
@@ -802,6 +843,8 @@ class Renderer {
     const vp = M.mul(proj, M.lookAt(cam.eye, cam.at, [0,1,0]));
     gl.disable(gl.DEPTH_TEST);
     gl.useProgram(this.sky.p); this.common(this.sky, T, sun);
+    gl.uniform1f(this.sky.u.uRange, T.range || 0); gl.uniform3fv(this.sky.u.uRangeCol, M.hex(T.rangeCol || '#000000'));
+    gl.uniform3fv(this.sky.u.uFogC, M.hex(T.fog));
     gl.uniformMatrix4fv(this.sky.u.uInv, false, M.invert(vp)); gl.uniform3fv(this.sky.u.uCam, cam.eye);
     gl.bindVertexArray(this.skyVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.enable(gl.DEPTH_TEST);
@@ -811,7 +854,7 @@ class Renderer {
     gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniformMatrix4fv(u.uLightVP, false, light);
     gl.uniform3fv(u.uCam, cam.eye); gl.uniform3fv(u.uFog, M.hex(T.fog)); gl.uniform1f(u.uFogD, scene.fogD ?? T.fogD);
     gl.uniform1f(u.uSunPow, T.sunPow); gl.uniform1f(u.uAmb, T.amb); gl.uniform1f(u.uTime, scene.time);
-    gl.uniform1f(u.uShadowOn, this.shadowSize ? 1 : 0); gl.uniform1f(u.uRoadHalf, scene.roadHalf || 8); gl.uniform1f(u.uSand, scene.sand ? 1 : 0);
+    gl.uniform1f(u.uShadowOn, this.shadowSize ? 1 : 0); gl.uniform1f(u.uRoadHalf, scene.roadHalf || 8); gl.uniform1f(u.uSand, scene.loose ? 1 : 0); gl.uniform3fv(u.uLooseCol, scene.loose || [0,0,0]);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.shadowTex); gl.uniform1i(u.uShadow, 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.signTex); gl.uniform1i(u.uSign, 1);
     const far = scene.drawDist || 600;
@@ -1077,6 +1120,48 @@ const World = (() => {
     for (const s of [-1, 1]) if (rnd() > .3) { g.box(x+s*.55, h*.45, z, .8, .3, .3, c); g.cylinder(x+s*.9, h*.45, z, .2, .17, h*.35, 6, c); }
   }
 
+  function pine(g, x, z, rnd) {
+    const k = .8 + rnd()*.8, c = [.06, .22 + rnd()*.08, .13];
+    g.cylinder(x, 0, z, .25*k, .2*k, 1.4*k, 5, [.28,.19,.12], MAT.MATTE, false);
+    for (let i = 0; i < 3; i++) g.cylinder(x, (1.1 + i*1.35)*k, z, (2.1 - i*.5)*k, .02, 2.4*k, 7, c, MAT.LEAF, false);
+  }
+  function blob(g, x, y, z, r, col, rnd) {
+    const N = 7, ring = (h, s) => Array.from({ length: N }, (_, i) => { const a = i/N*6.283, j = .8 + rnd()*.4; return [x+Math.cos(a)*r*s*j, y+h*r, z+Math.sin(a)*r*s*j]; });
+    const rows = [ring(-.6,.7), ring(0,1), ring(.55,.72)];
+    for (let i = 0; i < N; i++) {
+      const j = (i+1)%N;
+      for (let k = 0; k < 2; k++) g.quad(rows[k][i], rows[k][j], rows[k+1][j], rows[k+1][i], col.map(v => v*(.82 + k*.22 + rnd()*.1)), MAT.LEAF);
+      g.tri(rows[2][i], rows[2][j], [x, y+r*.9, z], col.map(v => v*1.25), MAT.LEAF);
+    }
+  }
+  function tree(g, x, z, rnd) {
+    const h = 2 + rnd()*1.6, c = [.12 + rnd()*.08, .34 + rnd()*.1, .09];
+    g.cylinder(x, 0, z, .3, .22, h, 6, [.30,.21,.13], MAT.MATTE, false);
+    blob(g, x, h + 1.2, z, 1.6 + rnd()*.8, c, rnd);
+  }
+  function stand(g, x, z, yaw, side, rnd) {
+    const cols = [[.85,.08,.1],[.1,.4,.9],[.95,.8,.1],[.9,.9,.92],[.1,.6,.3]];
+    g.tf = { x, y: 0, z, yaw };
+    for (let row = 0; row < 5; row++) {
+      g.box(side*row*1.1, 0, 0, 1.1, .8 + row*.75, 13, [.45,.47,.52], MAT.MATTE);
+      for (let k = -12; k <= 12; k++) if (rnd() > .25) g.box(side*row*1.1, .8 + row*.75, k*.5, .32, .5, .32, cols[rnd()*cols.length|0], MAT.BODY);
+    }
+    for (const e of [-6.4, 6.4]) g.box(side*5.2, 0, e, .2, 7, .2, [.7,.72,.76], MAT.METAL);
+    g.box(side*2.8, 7, 0, 6.2, .18, 13.4, [.1,.25,.7], MAT.BODY);
+    g.tf = null;
+  }
+
+  /* straight stretches long enough to hold a jump ramp */
+  function straights(track, want) {
+    const out = [];
+    for (let s = track.length*.17; s < track.length*.92 && out.length < want; s += 12) {
+      let bend = 0;
+      for (let a = -20; a <= 55; a += 5) bend = Math.max(bend, Math.abs(track.at(s + a).curve));
+      if (bend < .0065 && (!out.length || s - out[out.length-1] > track.length*.25)) out.push(s);
+    }
+    return out;
+  }
+
   /* returns {items, boosts} where items are static render items */
   function build(renderer, track, theme) {
     const items = [], P = track.pts, n = P.length, H = track.half, W = track.wall;
@@ -1095,14 +1180,14 @@ const World = (() => {
         for (const side of [-1, 1]) {
           const curb = Math.abs(a.curve) > .006 ? stripe : [.55,.55,.58];
           g.quad(at(a,side*H,.035), at(b,side*H,.035), at(b,side*(H+.9),.07), at(a,side*(H+.9),.07), curb, MAT.BODY);
-          g.quad(at(a,side*(H+.9),.015), at(b,side*(H+.9),.015), at(b,side*W,.015), at(a,side*W,.015), scen === 'city' ? [.34,.34,.37] : [.5,.43,.33], MAT.MATTE);
+          g.quad(at(a,side*(H+.9),.015), at(b,side*(H+.9),.015), at(b,side*W,.015), at(a,side*W,.015), scen === 'city' ? [.34,.34,.37] : scen === 'country' || scen === 'mountain' || scen === 'circuit' ? [.36,.38,.22] : [.5,.43,.33], MAT.MATTE);
           /* barrier */
           const o = W + .25, bc = (i>>2)%2 ? [.75,.04,.07] : [.82,.83,.86];
           g.quad(at(a,side*o,0), at(b,side*o,0), at(b,side*o,.75), at(a,side*o,.75), bc, MAT.BODY);
           g.quad(at(a,side*o,.75), at(b,side*o,.75), at(b,side*(o+.35),.75), at(a,side*(o+.35),.75), [.7,.72,.76], MAT.METAL);
         }
         /* roadside objects */
-        if (i % 11 === 5) lamp(g, a, (i%22 < 11) ? 1 : -1, W+1.4);
+        if (i % 11 === 5 && (scen === 'city' || scen === 'coast' || scen === 'desert')) lamp(g, a, (i%22 < 11) ? 1 : -1, W+1.4);
         for (const side of [-1, 1]) {
           const place = (off, r) => {
             const x = a.x + a.rx*side*off, z = a.z + a.rz*side*off;
@@ -1124,6 +1209,22 @@ const World = (() => {
               if (q) building(g, q[0], q[1], 9+rnd()*5, 9+rnd()*5, 4 + rnd()*12, a.yaw, rnd);
             }
             if (!seaSide && i % 17 === 9) { const q = place(W + 45 + rnd()*30, 16); if (q) rock(g, q[0], q[1], 16, 10+rnd()*16, rnd, [.23,.35,.18]); }
+          } else if (scen === 'country') {
+            if (i % 4 === (side > 0 ? 0 : 2)) { const q = place(W + 3 + rnd()*9, 2.5); if (q) tree(g, q[0], q[1], rnd); }
+            if (i % 5 === 1) { const q = place(W + 14 + rnd()*30, 3); if (q) tree(g, q[0], q[1], rnd); }
+            if (i % 3 === 0) { const q = place(W + 1.6 + rnd()*2, .9); if (q) blob(g, q[0], .3, q[1], .5 + rnd()*.4, [.18,.4,.1], rnd); }
+            if (i % 2 === 0) { const q = place(W + 1.1, .2); if (q) { g.cylinder(q[0], 0, q[1], .1, .1, 1.2, 5, [.55,.42,.27]); } }
+            if (i % 41 === 20) { const q = place(W + 18, 8); if (q) { building(g, q[0], q[1], 9, 7, 1.5, a.yaw, rnd); } }
+          } else if (scen === 'mountain') {
+            if (i % 3 === 0) { const q = place(W + 3 + rnd()*7, 2.5); if (q) pine(g, q[0], q[1], rnd); }
+            if (i % 4 === 1) { const q = place(W + 11 + rnd()*22, 3); if (q) pine(g, q[0], q[1], rnd); }
+            if (i % 6 === (side > 0 ? 2 : 5)) { const q = place(W + 3 + rnd()*4, 3); if (q) rock(g, q[0], q[1], 1.5+rnd()*2, 1.5+rnd()*3.5, rnd, [.42,.43,.44]); }
+            if (i % 14 === 4) { const r = 14 + rnd()*14, q = place(W + 34 + rnd()*40, r*1.3); if (q) rock(g, q[0], q[1], r, 22+rnd()*30, rnd, [.34,.38,.34]); }
+          } else if (scen === 'circuit') {
+            if (i % 12 === 3 && (side > 0 || i % 24 === 3)) { const q = place(W + 8, 7); if (q) stand(g, q[0], q[1], a.yaw, -side, rnd); }
+            if (Math.abs(a.curve) > .012 && i % 2 === 0) { const q = place(W + 1.2, .6); if (q) for (let k = 0; k < 3; k++) g.cylinder(q[0], k*.34, q[1], .55, .55, .3, 9, k === 1 ? [.8,.07,.09] : [.05,.05,.06]); }
+            if (i % 9 === 6) { const q = place(W + 20 + rnd()*25, 3); if (q) tree(g, q[0], q[1], rnd); }
+            if (i % 30 === 11) { const q = place(W + 6, 1); if (q) { g.cylinder(q[0], 0, q[1], .22, .16, 13, 6, [.75,.77,.8], MAT.METAL, false); g.box(q[0], 13, q[1], 2.2, .9, .5, [1,.95,.8], MAT.LAMP); } }
           } else {
             if (i % 7 === (side > 0 ? 0 : 3)) { const q = place(W + 3 + rnd()*14, 1.5); if (q) cactus(g, q[0], q[1], rnd); }
             if (i % 6 === 1) { const q = place(W + 4 + rnd()*20, 2.5); if (q) rock(g, q[0], q[1], .8+rnd()*1.8, .6+rnd()*1.6, rnd, [.55,.34,.22]); }
@@ -1172,7 +1273,7 @@ const World = (() => {
     if (scen === 'coast') {
       plane(minx - 55, maxx+pad, minz-pad, maxz+pad, -.04, land, MAT.MATTE);
       plane(minx-pad-500, minx - 55, minz-pad, maxz+pad, -.06, [0,.2,.3], MAT.WATER);
-    } else plane(minx-pad, maxx+pad, minz-pad, maxz+pad, -.04, land, MAT.MATTE);
+    } else plane(minx-pad, maxx+pad, minz-pad, maxz+pad, -.04, land, scen === 'city' ? MAT.MATTE : MAT.GROUND);
     items.push({ mesh: renderer.mesh(g.d), noCast: true });
 
     const boosts = [];
@@ -1184,7 +1285,42 @@ const World = (() => {
     const bg = new Geo();
     const top = [0,.55,0], bot = [0,-.55,0], ring = [[.4,0,0],[0,0,.4],[-.4,0,0],[0,0,-.4]];
     for (let i = 0; i < 4; i++) { const a = ring[i], b = ring[(i+1)%4]; bg.tri(top, a, b, [.2,.85,1], MAT.GLOW); bg.tri(bot, b, a, [.1,.5,.95], MAT.GLOW); }
-    return { items, boosts, boostMesh: renderer.mesh(bg.d) };
+    /* jump ramps, off to one side so the player chooses whether to take them */
+    const ramps = straights(track, 2).map((s, k) => {
+      const p = track.at(s), off = (k % 2 ? -1 : 1) * H * .38;
+      return { s, x: p.x + p.rx*off, z: p.z + p.rz*off, yaw: p.yaw, half: 2.6, len: 7, h: 1.25 };
+    });
+    const rg = new Geo();
+    for (const r of ramps) {
+      rg.tf = { x: r.x, y: 0, z: r.z, yaw: r.yaw };
+      const a = r.half, l = r.len/2, h = r.h;
+      rg.quad([-a,.05,-l], [a,.05,-l], [a,h,l], [-a,h,l], [.16,.17,.2], MAT.METAL);
+      for (let i = 0; i < 3; i++) {
+        const z = -l + 1.2 + i*2, y = z => .07 + (z + l)/r.len*h;
+        rg.quad([-a*.7,y(z),z], [0,y(z+1),z+1], [0,y(z+1.5),z+1.5], [-a*.7,y(z+.5),z+.5], [1,.75,.05], MAT.LAMP);
+        rg.quad([0,y(z+1),z+1], [a*.7,y(z),z], [a*.7,y(z+.5),z+.5], [0,y(z+1.5),z+1.5], [1,.75,.05], MAT.LAMP);
+      }
+      for (const side of [-a, a]) rg.tri([side,0,-l], [side,0,l], [side,h,l], [.85,.07,.1], MAT.BODY);
+      rg.quad([-a,0,l], [a,0,l], [a,h,l], [-a,h,l], [.08,.08,.1], MAT.MATTE);
+    }
+    rg.tf = null;
+    if (rg.d.length) items.push({ mesh: renderer.mesh(rg.d) });
+    /* traffic cones in short rows */
+    const cones = [];
+    for (let k = 0; k < 6; k++) {
+      const s = track.length * (k + .8) / 6.4, lane = (k % 2 ? 1 : -1) * H * .55;
+      if (ramps.some(r => Math.abs(r.s - s) < 30)) continue;
+      for (let j = 0; j < 5; j++) {
+        const p = track.at(s + j*5);
+        cones.push({ x: p.x + p.rx*lane, z: p.z + p.rz*lane, y: 0, vx: 0, vy: 0, vz: 0, spin: 0, hit: false });
+      }
+    }
+    const cg = new Geo();
+    cg.box(0, 0, 0, .7, .08, .7, [.1,.1,.11]);
+    cg.cylinder(0, .08, 0, .27, .17, .35, 8, [1,.38,.02], MAT.BODY, false);
+    cg.cylinder(0, .43, 0, .17, .12, .2, 8, [.95,.95,.97], MAT.BODY, false);
+    cg.cylinder(0, .63, 0, .12, .04, .25, 8, [1,.38,.02], MAT.BODY, true);
+    return { items, boosts, boostMesh: renderer.mesh(bg.d), ramps, cones, coneMesh: renderer.mesh(cg.d) };
   }
 
   /* showroom for menu and garage */
@@ -1579,7 +1715,7 @@ const Input = (() => {
 const Game = (() => {
   let R, canvas, showroomMesh, track, world, theme, level, player, spec, rivals = [], rnd = Math.random;
   let state = 'menu', time = 0, clock = 0, countdown = 0, lastBeep = 0, score = 0, camYaw = 0, camMode = 0, shake = 0;
-  let menu = null, menuS = 20, dust = [], dustT = 0;
+  let menu = null, menuS = 20, stats = { cones:0, drift:0, jumps:0 }, challengeShown = false, dust = [], dustT = 0;
   let elimT = 0, finishT = 0, prevRank = 1, bestRank = 1, wasNitro = false, acc = 0, last = 0, fps = 60, slowFor = 0;
   let quality = null, lapStart = 0, bestLap = null, lapNo = 1, garageView = null;
   const STEP = 1/120, START_S = 6, RIVAL_NAMES = ['صقر', 'نمر', 'برق', 'رعد', 'شاهين'];
@@ -1605,7 +1741,7 @@ const Game = (() => {
   function disposeWorld() {
     if (!world) return;
     for (const it of world.items) R.free(it.mesh);
-    R.free(world.boostMesh); world = null;
+    R.free(world.boostMesh); R.free(world.coneMesh); world = null;
   }
 
   function start(levelId) {
@@ -1632,10 +1768,60 @@ const Game = (() => {
     player.nitro = 1; player.prog = g.s - START_S; Physics.confine(player, track);
     camYaw = player.yaw; score = 0; time = 0; countdown = 3.6; lastBeep = 4; shake = 0; elimT = level.every || 0;
     prevRank = bestRank = total; lapStart = 0; bestLap = null; lapNo = 1; finishT = 0; wasNitro = false; acc = 0;
+    stats = { cones: 0, drift: 0, jumps: 0 }; challengeShown = false;
     state = 'countdown';
     Input.clear();
     UI.raceStarted(level, track);
     UI.camera(camMode);
+  }
+
+  const LOOSE = { sand: [.70,.59,.43], dirt: [.46,.32,.19] };
+  /* height of the ramp surface under a point, or null when not on a ramp */
+  function rampAt(x, z) {
+    for (const r of world.ramps) {
+      const dx = x - r.x, dz = z - r.z, f = dx*Math.sin(r.yaw) + dz*Math.cos(r.yaw), side = -dx*Math.cos(r.yaw) + dz*Math.sin(r.yaw);
+      if (Math.abs(f) < r.len/2 && Math.abs(side) < r.half) return { y: (f/r.len + .5) * r.h, slope: r.h/r.len };
+    }
+    return null;
+  }
+  function jumpStep(c, dt) {
+    const on = c.airborne ? null : rampAt(c.x, c.z);
+    if (on && on.y - c.y < .45) {
+      c.y = on.y; c.ramp = on.slope; c.pitch = -Math.atan(on.slope);
+    } else if (c.ramp) {        /* left the ramp: launch if fast enough */
+      c.vy = Math.max(0, c.speed) * c.ramp * .8; c.ramp = 0; c.airborne = true; c.air = 0;
+    }
+    if (c.airborne) {
+      c.air += dt; c.vy -= 17*dt; c.y += c.vy*dt; c.pitch = M.clamp(-c.vy*.02, -.18, .12);
+      /* landing assist: a jump is a reward, so line the car up with the road while it flies */
+      const turn = M.wrapAngle(track.at(c.s + 18).yaw - c.yaw) * Math.min(1, dt*3);
+      const a = Math.atan2(c.vx, c.vz) + turn, v = Math.hypot(c.vx, c.vz);
+      c.yaw = M.wrapAngle(c.yaw + turn); c.vx = Math.sin(a)*v; c.vz = Math.cos(a)*v;
+      if (c.y <= 0) {
+        c.y = 0; c.airborne = false;
+        if (c === player && c.air > .45 && state === 'racing') { stats.jumps++; c.nitro = Math.min(1, c.nitro + .3); score += Math.round(c.air*150); shake = .45; Sound.play('crash'); UI.toast(t('jump') + ' +' + Math.round(c.air*150)); }
+      }
+    }
+  }
+  function conesStep(dt) {
+    for (const k of world.cones) {
+      if (!k.hit) {
+        if (Math.abs(k.x - player.x) < 3 && Math.abs(k.z - player.z) < 3 && player.y < .8) {
+          const fx_ = Math.sin(player.yaw), fz = Math.cos(player.yaw), dx = k.x - player.x, dz = k.z - player.z;
+          if (Math.abs(dx*fx_ + dz*fz) < 2.5 && Math.abs(-dx*fz + dz*fx_) < 1.35) {
+            k.hit = true; k.vx = player.vx*.7 + (Math.random()-.5)*7; k.vz = player.vz*.7 + (Math.random()-.5)*7; k.vy = 5 + Math.random()*4;
+            stats.cones++; score += 20; Sound.play('click');
+          }
+        }
+      } else if (k.y >= 0) {
+        k.x += k.vx*dt; k.z += k.vz*dt; k.y += k.vy*dt; k.vy -= 18*dt; k.spin += dt*11;
+        if (k.y < 0) k.y = -1;
+      }
+    }
+  }
+  function challengeProgress() {
+    const ch = challengeOf(level), have = Math.floor(stats[ch.key]);
+    return { key: ch.key, have: Math.min(have, ch.goal), goal: ch.goal, done: have >= ch.goal };
   }
 
   const target = () => level.type === 'time' ? Math.round(track.length * level.laps / (43 * level.target)) : null;
@@ -1660,8 +1846,12 @@ const Game = (() => {
     if (state === 'finishing') input = { steer: autopilot().steer, gas: false, brake: player.speed > 12, nitro: false, drift: false };
 
     const before = player.s;
+    if (player.airborne) input = Object.assign({}, input, { steer: 0, drift: false, brake: false });
     Physics.stepPlayer(player, spec, input, track, dt, Store.data.settings.sens);
-    emitDust(dt);
+    jumpStep(player, dt);
+    conesStep(dt);
+    if (!player.airborne) emitDust(dt);
+    if (player.drifting && player.drift > 2.5 && state === 'racing') stats.drift += dt;
     let ds = player.s - before;
     if (ds > track.length/2) ds -= track.length; else if (ds < -track.length/2) ds += track.length;
     player.prog += ds;
@@ -1673,6 +1863,8 @@ const Game = (() => {
       if (!r.done && !r.out && r.prog >= track.length*level.laps) { r.done = true; r.time = time; }
     }
     Physics.separate(rivals, track, dt);
+    for (const r of rivals) { const on = rampAt(r.x, r.z); r.y = on ? on.y : Math.max(0, r.y - 4*dt); }
+    if (state === 'racing' && !challengeShown && challengeProgress().done) { challengeShown = true; Sound.play('pickup'); UI.toast(t('challengeDone')); }
     if (state !== 'racing') { finishT -= dt; if (finishT <= 0) showResults(); return; }
 
     /* scoring */
@@ -1736,11 +1928,20 @@ const Game = (() => {
       rec.place = Math.min(rec.place || 99, place);
     }
     d.best[level.id] = rec;
+    const first = level.type === 'time' ? time <= target()*.95 : place === 1;
+    const ch = challengeProgress();
+    const starList = [
+      { label: 'starPass', ok: passed && completed },
+      { label: level.type === 'time' ? 'starFast' : 'starFirst', ok: passed && completed && first },
+      { label: ch.key, ok: ch.done && completed }
+    ];
+    /* stars stay earned: each bit is one star */
+    d.stars[level.id] = (d.stars[level.id] || 0) | starList.reduce((m, s, i) => m | (s.ok ? 1 << i : 0), 0);
     let unlocked = false;
     if (passed && completed && level.id === d.unlocked && level.id < LEVELS.length) { d.unlocked++; unlocked = true; }
     Store.save();
     result = { passed, place, total: level.rivals + 1, time: player.done ? time : null, bestLap, score: finalScore, earned,
-      points: d.points, bestScore: d.bestScore, bestTime: rec.time ?? null, newBestScore, newBestTime, unlocked, level, target: target() };
+      points: d.points, bestScore: d.bestScore, bestTime: rec.time ?? null, newBestScore, newBestTime, unlocked, level, target: target(), stars: starList };
     UI.big(passed ? t('finish') : t('over'));
     Sound.play(passed ? 'win' : 'lose');
   }
@@ -1787,13 +1988,13 @@ const Game = (() => {
 
   /* dust on sand and verges, tyre smoke when drifting */
   function emitDust(dt) {
-    const sandy = level.surface === 'sand' || player.offroad;
+    const sandy = !!LOOSE[level.surface] || player.offroad;
     const v = Math.abs(player.speed);
     dustT -= dt;
     if (dustT > 0 || v < 6 || !(sandy || player.drifting)) return;
     dustT = player.drifting ? 0.018 : 0.04;
     const fx_ = Math.sin(player.yaw), fz = Math.cos(player.yaw), side = Math.random() < .5 ? -1 : 1;
-    const col = sandy ? [.74,.62,.45] : [.78,.78,.80];
+    const col = sandy ? (level.surface === 'dirt' ? [.52,.40,.27] : [.74,.62,.45]) : [.78,.78,.80];
     dust.push({ x: player.x - fx_*1.7 - fz*side*.9, y: .25, z: player.z - fz*1.7 + fx_*side*.9, vx: player.vx*.18 + (Math.random()-.5)*2,
       vz: player.vz*.18 + (Math.random()-.5)*2, vy: .6 + Math.random(), age: 0, life: .7 + Math.random()*.5, col, a: player.drifting ? .55 : M.clamp(v/70, .15, .42) });
     if (dust.length > (quality.name === 'low' ? 30 : 90)) dust.shift();
@@ -1822,6 +2023,10 @@ const Game = (() => {
       if (Math.hypot(r.x - player.x, r.z - player.z) > quality.far) continue;
       Models.addCar(R, items, r.shape, r.paint, r); fx(shadows, glows, r, false);
     }
+    for (const k of world.cones) {
+      if (k.y < 0 || Math.hypot(k.x - player.x, k.z - player.z) > 170) continue;
+      items.push({ mesh: world.coneMesh, model: M.compose(k.x, k.y, k.z, 0, k.spin, k.spin*.6), noCast: true });
+    }
     for (const b of world.boosts) if (b.cool <= 0)
       items.push({ mesh: world.boostMesh, model: M.compose(b.x, 1.1 + Math.sin(clock*3 + b.s)*.15, b.z, clock*2.5), noCast: true });
 
@@ -1836,15 +2041,15 @@ const Game = (() => {
     let cam;
     if (!inCar) {
       const [fxx, fz] = fwd(camYaw), dist = camMode === 0 ? 6.6 : 10.5, h = camMode === 0 ? 2.35 : 4.1;
-      cam = { eye: [player.x - fxx*dist + jit(), h + jit(), player.z - fz*dist + jit()], at: [player.x + fxx*5, 1.0, player.z + fz*5], fov };
+      cam = { eye: [player.x - fxx*dist + jit(), h + player.y*.7 + jit(), player.z - fz*dist + jit()], at: [player.x + fxx*5, 1.0 + player.y*.8, player.z + fz*5], fov };
     } else {
       const [fxx, fz] = fwd(player.yaw), h = camMode === 2 ? 1.05 : 1.45, o = camMode === 2 ? .9 : .1;
-      const eye = [player.x + fxx*o + jit(), h + jit()*.5, player.z + fz*o + jit()];
-      cam = { eye, at: [eye[0] + fxx*10, h - .12, eye[2] + fz*10], fov: camMode === 3 ? fov*1.04 : fov, shiftY: camMode === 3 ? -.16 : 0 };
+      const eye = [player.x + fxx*o + jit(), h + player.y + jit()*.5, player.z + fz*o + jit()];
+      cam = { eye, at: [eye[0] + fxx*10, h + player.y - .12, eye[2] + fz*10], fov: camMode === 3 ? fov*1.04 : fov, shiftY: camMode === 3 ? -.16 : 0 };
     }
     if (state !== 'paused') ageDust(dt);
     if (!inCar) drawDust(shadows, cam);
-    const scene = { theme, items, camera: cam, shadowsFx: shadows, glowFx: glows, time: clock, roadHalf: track.half, sand: level.surface === 'sand',
+    const scene = { theme, items, camera: cam, shadowsFx: shadows, glowFx: glows, time: clock, roadHalf: track.half, loose: LOOSE[level.surface],
       focus: [player.x + Math.sin(player.yaw)*18, 0, player.z + Math.cos(player.yaw)*18],
       drawDist: quality.far, fogD: Math.max(theme.fogD, 1.35/quality.far) };
     if (camMode === 3 && quality.name !== 'low') {
@@ -1872,7 +2077,7 @@ const Game = (() => {
     const f = M.norm([st.x - eye[0], 0, st.z - eye[2]]), aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
     const side = aspect > 1.2 ? 2.0 : 0;   /* the menu sits on the right, so frame the car on the left */
     return { theme: menu.theme, items, camera: { eye, at: [st.x - f[2]*side, .7, st.z + f[0]*side], fov: (aspect < 1 ? 62 : 44)*Math.PI/180 },
-      shadowsFx: shadows, glowFx: glows, time: clock, roadHalf: tr.half, sand: true, focus: [st.x, 0, st.z], drawDist: quality.far, fogD: menu.theme.fogD };
+      shadowsFx: shadows, glowFx: glows, time: clock, roadHalf: tr.half, loose: LOOSE.sand, focus: [st.x, 0, st.z], drawDist: quality.far, fogD: menu.theme.fogD };
   }
 
   function menuScene() {
@@ -1918,7 +2123,7 @@ const Game = (() => {
           time, lap: Math.min(level.laps, lapNo), laps: level.laps, rank: rank(), total: rivals.filter(r => !r.out).length + (player.out ? 0 : 1),
           score: Math.round(score), best: Store.data.best[level.id]?.time ?? null, target: target(), elim: level.type === 'elim' ? elimT : null,
           wrong: state === 'racing' && player.speed > 6 && Math.sin(player.yaw)*tp.tx + Math.cos(player.yaw)*tp.tz < -0.35,
-          player, rivals, steer: player.steer, camMode
+          player, rivals, steer: player.steer, camMode, challenge: challengeProgress()
         });
       }
       /* automatic quality: step down once if the device cannot keep up */
@@ -1954,7 +2159,7 @@ const Game = (() => {
       camYaw = p.yaw;
     },
     preview(v) { garageView = v; },
-    cars: () => ({ player, rivals, track }),   /* used by the automated tests */
+    cars: () => ({ player, rivals, track, world, stats }),   /* used by the automated tests */
     snapshot() { return { state, camMode, time, score, quality: quality.name, fps, player: player && { ...player }, rivals: rivals.map(r => ({ prog: r.prog, speed: r.speed, out: r.out, done: r.done })), trackLength: track && track.length, result, countdown }; }
   };
   return api;
@@ -1969,14 +2174,17 @@ const UI = (() => {
   const SCREENS = ['menu','quick','levels','garage','settings','about','hud','pause','results','error'];
   let screen = 'menu', mode = 'garage', carIndex = 0, toastT, bigShown = '', mapPath = null, mapInfo = null, lastResult = null, resetArmed = 0, currentTrack = null;
 
-  const fmt = t => t == null ? '—' : `${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`;
+  const fmt = v => v == null ? '—' : `${Math.floor(v/60)}:${(v%60).toFixed(1).padStart(4,'0')}`;
+  const chKey = k => 'ch' + k[0].toUpperCase() + k.slice(1);
+  const bits = m => [0,1,2].filter(i => m & (1 << i)).length;
+  const starText = id => { const n = bits(Store.data.stars[id] || 0); return '★'.repeat(n) + '☆'.repeat(3 - n); };
   const num = n => Math.round(n).toLocaleString('en-US');
 
   function show(name) {
     screen = name;
     for (const s of SCREENS) $(s).hidden = !(s === name || (s === 'hud' && name === 'pause'));
     if (name !== 'results') lastResult = name === 'pause' ? lastResult : null;
-    if (name === 'menu') { $('m-points').textContent = num(Store.data.points); $('m-best').textContent = num(Store.data.bestScore); Game.preview(null); }
+    if (name === 'menu') { $('m-points').textContent = num(Store.data.points); $('m-best').textContent = num(Store.data.bestScore); $('m-stars').textContent = '★ ' + Object.values(Store.data.stars).reduce((a, m) => a + bits(m), 0); Game.preview(null); }
     if (name === 'levels') renderLevels();
     if (name === 'quick') renderQuick();
     if (name === 'garage') openShowroom();
@@ -1987,7 +2195,7 @@ const UI = (() => {
   function card(l, small, lines, locked) {
     const b = document.createElement('button');
     b.className = 'level'; b.disabled = !!locked; b.dataset.level = l.id;
-    b.innerHTML = `<em>${small}</em><b>${l.name}</b>` + lines.map(x => `<span>${x}</span>`).join('');
+    b.innerHTML = `<em>${small}</em><b>${l.name} <i>${starText(l.id)}</i></b>` + lines.map(x => `<span>${x}</span>`).join('');
     b.onclick = () => startRace(l.id);
     return b;
   }
@@ -2174,6 +2382,8 @@ const UI = (() => {
     $('h-time').textContent = fmt(h.time);
     $('h-sub').textContent = h.elim != null ? `${t('outIn')} ${Math.max(0, Math.ceil(h.elim))}` : h.target != null ? `${t('target')} ${fmt(h.target)}` : `${t('best')} ${fmt(h.best)}`;
     $('h-score').textContent = num(h.score);
+    const ch = h.challenge;
+    $('h-challenge').textContent = `${ch.done ? '★' : '☆'} ${t(chKey(ch.key))} ${ch.have}/${ch.goal}`;
     $('h-wrong').hidden = !h.wrong;
     slowFrames = h.speed < 8 && h.time > 4 ? slowFrames + 1 : 0;
     $('h-unstick').hidden = !(h.wrong || slowFrames > 120);
@@ -2192,6 +2402,9 @@ const UI = (() => {
     if (r.target) rows.push([t('targetTime'), fmt(r.target)]);
     rows.push([t('bestLap'), fmt(r.bestLap)], [t('bestRec'), fmt(r.bestTime) + (r.newBestTime ? ' ★' : '')],
       [t('result'), num(r.score)], [t('bestScore'), num(r.bestScore)], [t('earned'), '+' + num(r.earned)], [t('yourPoints'), num(r.points)]);
+    $('r-stars').replaceChildren(...r.stars.map(s => {
+      const li = document.createElement('li'); li.className = s.ok ? 'ok' : ''; li.textContent = (s.ok ? '★ ' : '☆ ') + t(s.label.startsWith('star') ? s.label : chKey(s.label)); return li;
+    }));
     $('r-list').replaceChildren(...rows.flatMap(([k, v]) => {
       const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; return [dt, dd];
     }));
